@@ -1,6 +1,6 @@
 # 算法管线与难度体系
 
-本文描述当前实现实际怎么做，不描述愿景。配置知识的来源与取舍见 [六轮学习总纲.md](六轮学习总纲.md)；总纲是学习结论，代码只落实了其中一部分，差距见 [LIMITATIONS.md](LIMITATIONS.md)。
+本文描述当前实现实际怎么做，不描述愿景。配置知识的来源与取舍见 [STUDY-OUTLINE.md](STUDY-OUTLINE.md)；总纲是学习结论，代码只落实了其中一部分，差距见 [LIMITATIONS.md](LIMITATIONS.md)。
 
 ## 管线总览
 

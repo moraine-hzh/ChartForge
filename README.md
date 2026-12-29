@@ -34,7 +34,7 @@
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：三条运行路径与模块划分
 - [docs/ALGORITHM.md](docs/ALGORITHM.md)：算法管线与难度体系
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md)：已知限制
-- [docs/六轮学习总纲.md](docs/六轮学习总纲.md)：配置知识学习结论
+- [docs/STUDY-OUTLINE.md](docs/STUDY-OUTLINE.md)：配置知识学习结论
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## 本地运行网页版

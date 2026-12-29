@@ -21,7 +21,7 @@ for f in tests/*.mjs; do node "$f"; done
 
 - 网页版（`website/`）与 Python 版（`src/` + `studio/`）是两套编排实现。改一边的算法不会自动同步到另一边；PR 里请写明改的是哪条路径，是否需要另一边跟进。
 - `website/weights.js`、`website/accent-weights.js`、`studio/gesture_weights.py` 是训练脚本生成的权重文件，不要手改；要更新请跑 `scripts/train_gestures.py` / `scripts/train_accents.py` 并说明数据来源。
-- 配置知识以 [docs/六轮学习总纲.md](docs/六轮学习总纲.md) 为准。调配额或配置逻辑时，请引用总纲对应章节，并说明是落实结论还是有意偏离；不要凭单张谱的观感改全局参数。
+- 配置知识以 [docs/STUDY-OUTLINE.md](docs/STUDY-OUTLINE.md) 为准。调配额或配置逻辑时，请引用总纲对应章节，并说明是落实结论还是有意偏离；不要凭单张谱的观感改全局参数。
 - 双押占比按“按压”口径（绿条尾不算新按压），报物量请同时给判定点与音符对象两个口径。
 
 ## 红线

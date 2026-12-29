@@ -26,7 +26,7 @@
 
 ## Python 一条命令启动
 
-在解压目录运行下行命令。推荐 64 位 Python 3.12，也可用 3.11，需带 venv 和 pip。首次启动会从 PyPI 安装 studio/requirements.txt 中的依赖到当前目录 .venv。后续启动复用环境。Windows 也可双击「启动网站.bat」。
+在解压目录运行下行命令。推荐 64 位 Python 3.12，也可用 3.11，需带 venv 和 pip。首次启动会从 PyPI 安装 studio/requirements.txt 中的依赖到当前目录 .venv。后续启动复用环境。Windows 也可双击「start-website.bat」。
 
 ```sh
 python start.py

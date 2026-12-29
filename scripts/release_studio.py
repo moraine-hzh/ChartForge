@@ -32,7 +32,7 @@ def build():
     subprocess.run([sys.executable,'-X','utf8',str(root/'scripts/sync_studio.py')],check=True)
     common=files([*sorted((root/'src/chartforge').glob('*.py')),
           *(root/'studio'/i for i in ['__init__.py','arrange.py','gestures.py','gesture_weights.py','hands.py','mcp_server.py','offline.py','requirements.txt','mcp-requirements.txt']),
-          *(root/i for i in ['scripts/two_finger_check.py','scripts/pattern_stats.py','LICENSE','run_mcp.py','setup_mcp.py','安装插件.bat'])])
+          *(root/i for i in ['scripts/two_finger_check.py','scripts/pattern_stats.py','LICENSE','run_mcp.py','setup_mcp.py','install-plugin.bat'])])
     pack(out/'ChartForge-MCP.zip', common+[('README.md',root/'MCP.md')]+files(
         [host/i for i in ['index.html','ui.css','icons.js','kit.js','combo.js','player.js','strike.js']]))
     for d in (host,dist):shutil.copyfile(out/'ChartForge-MCP.zip',d/'chartforge-mcp.zip')
@@ -42,13 +42,13 @@ def build():
     online=static+['listen.js','worker.js','map.js','weights.js','gestures.js','phrases.js','voices.js','accent-weights.js','challenge.js','LICENSE.txt']
     assert set(online)=={p.name for p in dist.iterdir()}
     pack(out/'ChartForge-Static.zip',[(i,dist/i) for i in online])
-    extras=['studio/server.py','studio/__main__.py','MCP.md','start.py','启动网站.bat','deploy/Caddyfile',
+    extras=['studio/server.py','studio/__main__.py','MCP.md','start.py','start-website.bat','deploy/Caddyfile',
             'Dockerfile','.dockerignore','compose.yaml','tests/test_studio.py']
-    pack(out/'ChartForge-Web.zip',common+files([root/i for i in extras]+[host/i for i in static+['sky.png']])+[('README.md',root/'网站部署.md')])
+    pack(out/'ChartForge-Web.zip',common+files([root/i for i in extras]+[host/i for i in static+['sky.png']])+[('README.md',root/'DEPLOYMENT.md')])
 
 def local():
     with ZipFile(out/'ChartForge-Local.zip','w',ZIP_DEFLATED) as z:
-        z.write(root/'本地版使用说明.md','先读我.md')
+        z.write(root/'LOCAL.md','先读我.md')
         z.write(out/(title+'.html'),title+'.html')
         with ZipFile(out/'ChartForge-MCP.zip') as m:
             for name in m.namelist():z.writestr('ChartForge-MCP/'+name,m.read(name))

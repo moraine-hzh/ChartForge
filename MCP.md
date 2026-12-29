@@ -4,7 +4,7 @@
 
 ## 推荐安装
 
-需要 Python 3.11 或 3.12，推荐 3.12。解压到可写目录。Windows 双击「安装插件.bat」，或在目录运行 `python setup_mcp.py`。选择单独的本机音乐目录，回车可使用插件内的 Music 目录。首次安装需要联网下载依赖。把生成的 chartforge-config.json 中的 chartforge 项合并到你自己的 AI 客户端的 mcpServers 配置，保留原有条目。在客户端启用该工具，选择模型即可。脚本不会打开或修改你的 AI 客户端设置。
+需要 Python 3.11 或 3.12，推荐 3.12。解压到可写目录。Windows 双击「install-plugin.bat」，或在目录运行 `python setup_mcp.py`。选择单独的本机音乐目录，回车可使用插件内的 Music 目录。首次安装需要联网下载依赖。把生成的 chartforge-config.json 中的 chartforge 项合并到你自己的 AI 客户端的 mcpServers 配置，保留原有条目。在客户端启用该工具，选择模型即可。脚本不会打开或修改你的 AI 客户端设置。
 
 ## 手动安装
 
