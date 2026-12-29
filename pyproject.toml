@@ -31,7 +31,7 @@ classifiers = [
 # 核心只依赖 numpy / scipy；音频读取用 soundfile。不依赖 librosa。
 # 版本上界与 studio/requirements.txt 的已验证环境对齐。
 dependencies = [
-  "numpy>=1.26,<2.4",
+  "numpy>=1.26,<2.5",
   "scipy>=1.11,<1.18",
   "soundfile>=0.12,<0.15",
 ]
@@ -52,7 +52,7 @@ pyin = ["librosa>=0.11,<0.12"]
 # 与 studio/requirements.txt 对齐；librosa 为默认 pyin 后端所需。
 studio = [
   "librosa>=0.11,<0.12",
-  "imageio-ffmpeg>=0.5,<0.7",
+  "imageio-ffmpeg>=0.5,<0.9",
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
   "pydantic>=2.10,<3",
