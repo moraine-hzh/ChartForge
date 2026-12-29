@@ -1,0 +1,26 @@
+name: Bug 报告
+description: 生成失败、谱面异常或页面问题
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 你做了什么、期望什么、实际发生了什么
+    validations:
+      required: true
+  - type: input
+    id: audio
+    attributes:
+      label: 音频信息
+      description: 格式、时长、BPM（如知道），不要上传有版权的完整歌曲
+  - type: input
+    id: difficulty
+    attributes:
+      label: 难度档位
+      placeholder: 例如 EXPERT 中 27-28
+  - type: input
+    id: env
+    attributes:
+      label: 浏览器与系统
+      placeholder: 例如 Chrome / Windows 11

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer"  content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>邦多利谱面生成器</title>
+<meta name="theme-color" content="#fb5f7b"><meta name="description" content="选择音频和难度，在浏览器生成七轨谱面。支持实时试打和导出 Bestdori JSON。">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="ui.css?v=10">
+</head>
+<body>
+<header><div class="wrap nav">
+ <h1 class="brand"><img src="logo.svg" width="42" height="42" alt="">邦多利谱面生成器</h1>
+ <nav>
+  <button id="importScore" title="先选原音频，再导入谱面"><i data-i="score"></i>导入谱面</button>
+  <input type="file" id="scoreFile" hidden accept=".json,application/json">
+  <button data-open="mcp" aria-label="MCP 插件"><i data-i="plug"></i>MCP 插件</button>
+  <button data-open="help" aria-label="使用指南"><i data-i="help"></i><span>使用指南</span></button>
+ </nav>
+</div></header>
+<main class="wrap">
+ <div class="workspace">
+  <section class="builder panel" aria-label="制谱">
+   <div class="row"><h2>导入音频</h2><button id="try" class="link"><i data-i="music"></i>使用示例曲</button></div>
+   <input type="file" id="file" hidden accept=".mp3,.wav,.m4a,.flac,.ogg,.aac">
+   <button id="drop">
+    <span id="empty">
+     <svg class="record" viewBox="0 0 118 78" fill="none" aria-hidden="true">
+      <ellipse cx="59" cy="71" rx="42" ry="3.5" fill="#682031" opacity=".08"/>
+      <g transform="rotate(-10 44 43)">
+       <rect x="17" y="14" width="56" height="54" rx="5" fill="#cf3958"/>
+       <path d="M24 14v54" stroke="#f6788e"/>
+      </g>
+      <circle cx="71" cy="37" r="31" fill="#27282f"/>
+      <g stroke="#484951" stroke-width=".85">
+       <circle cx="71" cy="37" r="27"/><circle cx="71" cy="37" r="23"/><circle cx="71" cy="37" r="19"/>
+      </g>
+      <path d="M71 37 78 8A30 30 0 0 1 94 18Z" fill="#fff" opacity=".14"/>
+      <path d="M71 37 68 67A30 30 0 0 1 52 60Z" fill="white" opacity=".08"/>
+      <circle cx="71" cy="37" r="12" fill="#f74f71"/><circle cx="71" cy="37" r="3" fill="#fff3e8"/>
+      <g transform="rotate(-10 44 43)">
+       <rect x="15" y="18" width="54" height="52" rx="5" fill="#fb5f7b"/>
+       <path d="M15 59 59 18H64Q69 18 69 23V32L29 70H20Q15 70 15 65Z" fill="#ff8599"/>
+       <path d="M20 26v36" stroke="white" stroke-opacity=".4"/>
+       <path d="M39 51V33l16-2v17" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+       <ellipse cx="35.4" cy="52" rx="5.4" ry="4.2" fill="white"/><ellipse cx="51.4" cy="49" rx="5.4" ry="4.2" fill="white"/>
+      </g>
+     </svg>
+     <strong>选择音频<span> 或拖入文件</span></strong>
+     <small>MP3、WAV、M4A、FLAC、OGG、AAC<br>5 秒至 8 分钟 · 最大 40 MB</small>
+    </span>
+    <span id="chosen" hidden><i data-i="music"></i><strong id="filename"></strong><small id="filesize"></small></span>
+   </button>
+   <div class="row"><h2>谱面难度</h2><button data-open="advanced" class="plain"><i data-i="tune"></i>制谱设置</button></div>
+   <div id="levels" role="group" aria-label="大难度"></div>
+   <div id="tiers" role="group" aria-label="细分难度">
+    <button data-tier="low" aria-pressed="false">低 <small>≤26</small></button><button data-tier="mid" aria-pressed="true">中 <small>27–28</small></button><button data-tier="high" aria-pressed="false">高 <small>29–30</small></button>
+   </div>
+   <div class="engine">
+    <button id="ai" data-open="model">
+     <i class="aiLogo" data-i="metronome"></i><span><strong id="modelLabel">内置模型</strong><small id="modelInfo">本机运行，无需 API 密钥</small></span>
+     <span id="switch">切换</span><i data-i="next"></i>
+    </button>
+    <button id="local" class="link" hidden>用内置模型</button>
+   </div>
+   <div id="hint" role="status" hidden></div><div id="feedback" aria-live="polite" hidden></div>
+   <div class="actions"><button class="primary" id="make"><i data-i="create"></i><span>生成谱面</span></button>
+    <button id="cancel" hidden>取消</button>
+    <button id="download" class="save" hidden><i data-i="down"></i>下载 Bestdori JSON</button>
+   </div>
+  </section>
+  <section id="player" class="panel">
+   <div id="visual">
+    <div id="scene" hidden></div><canvas id="lane" role="img" aria-label="七轨实时滚谱"></canvas>
+    <div id="combo" hidden aria-label="连击">
+     <strong id="comboValue">0</strong><span id="comboName">COMBO</span><small id="comboBest" hidden></small>
+    </div>
+    <div id="summary" hidden role="status"><strong id="finishTitle"></strong><span id="finishScore"></span></div>
+    <div class="hud"><div class="live"><i data-i="wave"></i><span id="liveText">实时预览</span></div>
+     <div class="tools"><button id="practice" aria-pressed="false" title="切换试打和自动演示"><i data-i="keys"></i><span id="playMode">试打</span></button><button id="full" title="全屏预览" aria-label="全屏预览"><i data-i="full"></i></button></div>
+    </div>
+    <div id="busy" hidden><span class="spinner"></span><strong id="operation"></strong><small id="elapsed"></small></div>
+   </div>
+   <div class="desk">
+    <div class="titlebar"><div class="song"><span id="badge">示例</span><strong id="song">Orbit Rush</strong></div><div id="stats"></div></div>
+    <div class="scrub"><canvas aria-hidden="true" id="waveform"></canvas><input id="seek" class="track" type="range" min="0" max="24" step=".001" value="0" aria-label="播放进度"></div>
+    <div class="controls">
+     <button class="play" id="play" aria-label="播放" title="播放 / 暂停（空格）"><i data-i="play"></i></button>
+     <button id="rewind" title="回到开头" aria-label="回到开头"><i data-i="replay"></i></button>
+     <span class="clock"><span id="now">0:00</span> <span id="duration">/ 0:24</span></span>
+     <div class="spacer"><span id="seekLock" hidden><i data-i="lock"></i><span>暂停后可拖动进度</span></span></div>
+     <button id="ticks" aria-pressed="true" title="音符打击音" aria-label="音符打击音"><i data-i="bell"></i></button>
+     <button id="speed" title="切换播放倍速" aria-label="切换播放倍速">1.0×</button>
+     <button id="settings" title="预览设置" aria-label="预览设置"><i data-i="settings"></i></button>
+    </div>
+   </div>
+   <div class="popover" id="options" hidden>
+    <div class="row"><strong>预览设置</strong><button id="hideOptions" aria-label="关闭设置"><i data-i="close"></i></button></div>
+    <label for="volume">音乐音量 <output id="volumeOut" for="volume">80%</output><input type="range" min="0" max="100" value="80" id="volume" aria-label="音乐音量"></label>
+    <label for="hitVol">打击音量 <output id="hitVolOut" for="hitVol">43%</output><input type="range" min="0" max="100" value="43" id="hitVol" aria-label="打击音量"></label>
+    <label for="flow">音符流速 <output id="flowOut" for="flow">1.0×</output><input type="range" id="flow" aria-label="音符流速" min="0.3" max="4" step="0.1" value="1"></label>
+    <label for="cover">轨道上隐 <output id="coverOut" for="cover">0%</output><input type="range" id="cover" aria-label="轨道上隐" min="0" max="100" step="1" value="0"></label>
+    <label for="offset">画面偏移 <output id="offsetOut" for="offset">0 ms</output><input type="range" id="offset" aria-label="画面偏移" min="-500" max="500" step="5" value="0"></label>
+    <small>正值让音符晚到判定线，仅影响预览。</small>
+    <label for="light">轨道底色 <output id="lightOut" for="light">纯灰</output><input type="range" id="light" aria-label="轨道底色" min="0" max="25" step="5" value="0"></label>
+    <button id="resetView">恢复默认</button>
+   </div>
+  </section>
+ </div>
+ <div class="foot"><span><i data-i="lock"></i>音频仅在当前浏览器处理</span><span id="credits">支持导出 Bestdori JSON · 玩家自制工具，与游戏官方无关</span></div>
+</main>
+
+<dialog id="model" aria-labelledby="modelTitle">
+ <div class="row"><h3 id="modelTitle">编排方式</h3><button class="x" aria-label="关闭"><i data-i="close"></i></button></div>
+ <button class="choice" id="noKey"><strong>内置模型</strong><small>根据节拍、延音和重复乐句安排七轨音符，无需账号或额度。</small></button>
+ <button class="choice" id="manualChoice"><strong>使用自己的 AI</strong><small>复制节奏摘要给 AI，再把编排 JSON 粘回来。请勿粘贴密钥。</small></button>
+ <button class="choice" id="pluginChoice"><strong>本地 MCP 插件</strong><small>在自己的 AI 客户端里完成分析和制谱，生成 JSON 和离线试打页。</small></button>
+</dialog>
+<dialog id="plan" aria-labelledby="planTitle">
+ <div class="row"><h3 id="planTitle">取回 AI 编排</h3><button class="x" aria-label="取消"><i data-i="close"></i></button></div>
+ <p>1. 把下面的节奏摘要发给你自己的 AI。摘要只包含难度、编排偏好和音频特征。</p>
+ <textarea id="prompt" rows="4" readonly aria-label="节奏摘要"></textarea>
+ <button class="keyless" id="copyPlan">复制给 AI</button>
+ <label>2. 粘贴 AI 返回的 JSON<textarea id="answer" maxlength="120000" rows="4" autocomplete="off" spellcheck="false" placeholder='只粘贴包含 sections 的 JSON，切勿粘贴任何密钥'></textarea></label>
+ <p id="planError" class="msg" role="status"></p>
+ <button class="primary" id="applyPlan">使用编排并制作</button>
+</dialog>
+<dialog id="advanced" aria-labelledby="advancedTitle">
+ <div class="row"><h3 id="advancedTitle">制谱设置</h3><button class="x" aria-label="关闭"><i data-i="close"></i></button></div>
+ <form id="advForm"><label>指定 BPM <small>留空自动分析</small><input type="number" id="bpm" step="0.0001" min="60" max="250" placeholder="自动检测（60–250）"></label>
+ <div class="helper">节拍慢了一倍或快了一倍时，填入已知的 BPM 后重新制作。只想调整画面延迟，请用播放器的齿轮设置。</div>
+ <div id="aiPrefs" hidden><label>编排偏好 <small>仅供自己的 AI 使用</small><textarea id="wish" rows="3" maxlength="240" placeholder="例如，副歌加强双手交互，长音用滑条，少用连续双押。"></textarea></label>
+ <div class="suggest"><button type="button">突出鼓点</button><button type="button">副歌更密</button><button type="button">跟随主旋律</button><button type="button">长音优先</button></div></div>
+ <div id="practiceHelp" class="helper">绿条会随延音和旋律转折变化。快速交互保留左右单点，粉谱还会在重音安排双手方向滑键。</div>
+ <button class="primary">保存设置</button></form>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+ <div class="row"><h3 id="helpTitle">使用指南</h3><button class="x" aria-label="关闭"><i data-i="close"></i></button></div>
+ <h4>制作</h4><p>选择 5 秒到 8 分钟的音频。选择难度，点「生成谱面」即可。内置模型会分析本曲的重复重音、延音和手位。想让自己的 AI 参与，可点「切换」。红谱、粉谱另选低中高三档，等级区间是编排目标。当前按固定 BPM 和 4/4 拍分析，慢歌出现倍频时可手动指定 BPM。长音频在手机上处理可能较慢或失败，建议优先用电脑。</p>
+ <h4>实时预览</h4><p>空格播放或暂停，左右方向键跳转 3 秒。蓝色轻点。绿条按住跟着走，弯折处的小绿键保持按住，粉色尾键向上滑。粉键上滑，黄键按箭头方向滑。两颗同高的滑键用双指同时滑。</p>
+ <p>点齿轮分别调节音乐和打击音量。音符流速可选 0.3× 到 4.0×，只改变下落速度。轨道上隐从顶端向判定线遮住轨道和音符，0% 完全显示。铃铛只开关打击音。</p>
+ <h4>试打</h4><p>点预览右上角的「试打」并播放。在判定线附近点按，按住绿条跟着移动，粉键向上滑，方向键按箭头划动。触屏试打时先暂停再拖动进度。键盘用 S D F G H J K 对应七轨，滑键按对应键，长按持续按住。</p>
+ <p>首页示例约 8.3 秒有绿条尾滑，12.9 秒有左右双滑。14.8 秒双手同时按住两侧绿条，向内移动再分开。18.8 秒有双粉，21.6 秒右手按住，左手随绿条转轨。点「自动演示」可切回。</p>
+ <h4>红谱和粉谱</h4><p>内置模型会在鼓点、旋律和延音之间取舍。遇到清晰的推弦长音，绿条会随音高转轨。多个乐器同时发声时，部分推弦可能听不清，建议先试打再导出。</p>
+ <h4>连击</h4><p>自动演示显示歌曲播放到当前位置的连击数。试打时，双押两边各计一次，长按头、可见节点和尾各计一次。漏键、断条或滑错方向会断连。暂停和变速保留连击，跳转进度会开始新的练习段。从头到尾全部命中即可达成 FULL COMBO。</p>
+ <h4>导出</h4><p>生成后下载 JSON，在 <a href="https://bestdori.com/community/charts" target="_blank" rel="noreferrer">Bestdori 社区谱</a> 的制谱工具内导入，并搭配同一份音频。导出只含谱面。请在发布前检查第一拍与尾段，确保你有权使用音频。</p><p>本工具为玩家自制，与游戏官方及 Bestdori 无隶属关系。</p>
+ <h4>数据与费用</h4><p>制谱和试打在你的浏览器中运行，原音频无需上传。网站不接收 API Key，不连接任何模型服务。MCP 插件在本机运行。若使用云端 AI 客户端，节奏摘要和你在客户端输入的内容会交给该模型，费用按客户端设置结算。</p>
+</dialog>
+<dialog id="mcp" aria-labelledby="mcpTitle">
+ <div class="row"><h3 id="mcpTitle">MCP 插件</h3><button class="x" aria-label="关闭"><i data-i="close"></i></button></div>
+ <p>安装 Python 3.11 或 3.12，解压插件。Windows 双击「安装插件.bat」，其他系统运行 python3 setup_mcp.py。选择单独的音乐文件夹。将生成的配置加入支持 stdio 的 AI 客户端，在客户端选择模型。</p>
+ <a class="primary" href="chartforge-mcp.zip" download><i data-i="down"></i>下载 MCP 插件</a>
+ <h4>客户端配置示例</h4><p>请优先复制安装时生成的 chartforge-config.json 内容。下方仅演示格式，使用前须替换成本机路径。</p><pre id="mcpText"></pre><button id="copy" class="soft">复制配置</button>
+ <p>配置好后对 AI 说「用邦多利谱面生成器分析 demo.mp3，做一张中档粉谱并保存」。在音乐目录下的 ChartForge-output 中打开离线试打页，再选择原音频即可。</p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js?v=10"></script>
+</body></html>

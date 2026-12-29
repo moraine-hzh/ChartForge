@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chartforge"
+version = "10.0.0"
+description = "Automatic BanG Dream!-style 7-lane chart generator (JSON) with a web previewer."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { file = "LICENSE" }
+authors = [{ name = "ChartForge contributors" }]
+keywords = [
+  "rhythm-game",
+  "bang-dream",
+  "chart-generation",
+  "music-information-retrieval",
+  "onset-detection",
+  "tempo-estimation",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Sound/Audio :: Analysis",
+]
+# 核心只依赖 numpy / scipy；音频读取用 soundfile。不依赖 librosa。
+# 版本上界与 studio/requirements.txt 的已验证环境对齐。
+dependencies = [
+  "numpy>=1.26,<2.4",
+  "scipy>=1.11,<1.18",
+  "soundfile>=0.12,<0.15",
+]
+
+[project.optional-dependencies]
+# dev 含 tests/test_studio.py 实际需要的 fastapi TestClient（httpx）；
+# 该测试文件不做 importorskip，缺 studio/mcp 依赖会直接收集失败，
+# 故完整跑测试请装 chartforge[dev,studio,mcp]。
+dev = ["pytest>=7.0", "httpx>=0.27"]
+# pyin 可选后端（pitch.estimate_pitches backend="pyin" / yin 对照用）：
+# librosa 不进核心依赖，核心只依赖 numpy/scipy/soundfile。
+# 安装：pip install "chartforge[pyin]"。注意 librosa 依赖 numba/llvmlite，
+# 新 Python 版本可能暂无轮子；本机环境无 librosa，pyin 路径未验
+# （tests/test_pitch.py 的 pyin 交叉验证在无 librosa 时 skip）。
+# 缺 librosa 时 backend="pyin" 抛 ImportError，不偷偷 fallback 到 yin。
+pyin = ["librosa>=0.11,<0.12"]
+# studio/ Python 服务（server.py / arrange.py / __main__.py）：
+# 与 studio/requirements.txt 对齐；librosa 为默认 pyin 后端所需。
+studio = [
+  "librosa>=0.11,<0.12",
+  "imageio-ffmpeg>=0.5,<0.7",
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.30,<1",
+  "pydantic>=2.10,<3",
+]
+# studio/mcp_server.py 本地 MCP 插件（与 studio/mcp-requirements.txt 对齐；
+# 需与 studio 一起装：pip install "chartforge[studio,mcp]"）。
+mcp = ["mcp>=1.12,<2", "pydantic>=2.10,<3"]
+# tests/browser_*.py 浏览器实跑脚本（不在 pytest 收集范围内）。
+browser = ["playwright>=1.40"]
+
+[project.urls]
+Homepage = "https://chartforge.moraine8268.workers.dev/"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+# 不需要 pip install -e . 就能直接跑 pytest
+pythonpath = ["src", "."]
+testpaths = ["tests"]

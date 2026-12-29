@@ -1,0 +1,11 @@
+.venv/
+.work/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.env
+data/
+out/
+calibration/*.local.json
+*.gguf
+your_files-chartforge/

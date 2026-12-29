@@ -1,0 +1,15 @@
+name: 功能建议
+description: 新功能或谱面质量改进建议
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 想要什么
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 为什么
+      description: 现在的谱面或流程哪里不够好，最好给具体例子

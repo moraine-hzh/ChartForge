@@ -1,0 +1,18 @@
+services:
+  chartforge:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-8765}:8765"
+    environment:
+      CHARTFORGE_WORKERS: "1"
+      CHARTFORGE_QUEUE: "5"
+      CHARTFORGE_TTL: "600"
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,nosuid,nodev
+    mem_limit: 4g
+    pids_limit: 160
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
