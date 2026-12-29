@@ -59,7 +59,7 @@ studio = [
 ]
 # studio/mcp_server.py 本地 MCP 插件（与 studio/mcp-requirements.txt 对齐；
 # 需与 studio 一起装：pip install "chartforge[studio,mcp]"）。
-mcp = ["mcp>=1.12,<2", "pydantic>=2.10,<3"]
+mcp = ["mcp>=1.12,<3", "pydantic>=2.10,<3"]
 # tests/browser_*.py 浏览器实跑脚本（不在 pytest 收集范围内）。
 browser = ["playwright>=1.40"]
 
