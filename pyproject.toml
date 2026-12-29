@@ -31,7 +31,7 @@ classifiers = [
 # 核心只依赖 numpy / scipy；音频读取用 soundfile。不依赖 librosa。
 # 版本上界与 studio/requirements.txt 的已验证环境对齐。
 dependencies = [
-  "numpy>=1.26,<2.4",
+  "numpy>=1.26,<2.5",
   "scipy>=1.11,<1.18",
   "soundfile>=0.12,<0.15",
 ]
